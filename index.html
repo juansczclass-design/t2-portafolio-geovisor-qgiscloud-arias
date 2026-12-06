@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tarea 2 — Arquitectura Web y Servicios Geoespaciales | Juan Alberto Arias Espinoza</title>
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/ol@8.2.0/ol.css"
+  />
+  <style>
+    :root {
+      --primario: #0f2942;
+      --secundario: #1d4ed8;
+      --secundario-hover: #1e40af;
+      --acento: #047857;
+      --acento-hover: #065f46;
+      --fondo: #f1f5f9;
+      --tarjeta: #ffffff;
+      --borde: #dbe3ec;
+      --texto: #1e293b;
+      --texto-suave: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 20px 14px;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #e2e8f0 0%, var(--fondo) 200px);
+      color: var(--texto);
+      line-height: 1.55;
+    }
+
+    .contenedor {
+      max-width: 1220px;
+      margin: 0 auto;
+      background: var(--tarjeta);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(15, 41, 66, 0.08);
+    }
+
+    .encabezado {
+      background: linear-gradient(135deg, #0b1f33 0%, #163a5f 60%, #1d4ed8 100%);
+      color: #ffffff;
+      padding: 26px 28px;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .insignia {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #e0f2fe;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .encabezado h1 {
+      margin: 0 0 8px;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .subtitulo-curso {
+      margin: 0 0 16px;
+      font-size: 0.94rem;
+      color: #e0f2fe;
+    }
+
+    .nav-rapida {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-rapida a {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: background 0.15s ease;
+    }
+
+    .nav-rapida a:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .contenido {
+      padding: 26px 28px 32px;
+    }
+
+    .seccion {
+      margin-bottom: 34px;
+    }
+
+    .seccion:last-child {
+      margin-bottom: 0;
+    }
+
+    .seccion-titulo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+      color: var(--primario);
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .num-sec {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--secundario);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+    }
+
+    /* 1. CV */
+    .cv-grid {
+      display: grid;
+      grid-template-columns: 245px 1fr;
+      gap: 22px;
+      background: #f8fafc;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .cv-foto-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .cv-foto {
+      width: 180px;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 3px solid var(--secundario);
+      background: #e2e8f0;
+    }
+
+    .cv-nombre {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primario);
+      margin-top: 4px;
+    }
+
+    .cv-rol {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--secundario);
+    }
+
+    .cv-reg {
+      font-size: 0.79rem;
+      color: var(--texto-suave);
+    }
+
+    .cv-enlace-drive {
+      font-size: 0.76rem;
+      color: var(--secundario);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .cv-enlace-drive:hover {
+      text-decoration: underline;
+    }
+
+    .cv-bloques {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .cv-card {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .cv-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+      color: var(--primario);
+    }
+
+    .cv-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--texto);
+    }
+
+    .cv-card li {
+      margin-bottom: 6px;
+    }
+
+    .cv-card li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 2. OpenLayers + Herramientas Gráficas + Sliders */
+    .visor-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .area-grafica {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mapa-wrapper {
+      position: relative;
+      width: 100%;
+      height: 540px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #e2e8f0;
+    }
+
+    #mapa-ol {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Controles flotantes debajo del zoom en OpenLayers */
+    .controles-zoom-medida {
+      position: absolute;
+      top: 74px;
+      left: 8px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 4px;
+      border-radius: 6px;
+      border: 1px solid rgba(15, 41, 66, 0.25);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+    }
+
+    .btn-mapa-tool {
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      color: var(--primario);
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mapa-tool:hover {
+      background: #eff6ff;
+      border-color: var(--secundario);
+    }
+
+    .btn-mapa-tool.activo {
+      background: var(--secundario);
+      color: #ffffff;
+      border-color: var(--secundario);
+    }
+
+    .btn-mapa-tool.limpiar:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+
+    .lectura-medida {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--acento);
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .panel-coordenadas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      background: #0f2942;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .coord-item strong {
+      color: #7dd3fc;
+    }
+
+    .ol-tooltip {
+      position: relative;
+      background: rgba(15, 41, 66, 0.9);
+      color: #ffffff;
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .ol-tooltip-static {
+      background: #047857;
+      color: #ffffff;
+      border: 1px solid #ffffff;
+    }
+
+    .panel-capas {
+      background: #f8fafc;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .panel-capas h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      color: var(--primario);
+    }
+
+    .control-capa {
+      background: #ffffff;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .control-capa:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-capa-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .control-capa-top label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .control-capa input[type="range"] {
+      width: 100%;
+      accent-color: var(--secundario);
+      cursor: pointer;
+    }
+
+    .opacidad-val {
+      font-size: 0.8rem;
+      color: var(--texto-suave);
+      font-weight: 700;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .select-base {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--texto);
+      margin-bottom: 8px;
+    }
+
+    .btn-centrar {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--primario);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-centrar:hover {
+      background: var(--secundario);
+    }
+
+    /* 3. Descargas KML */
+    .estudiantes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .estudiante-card {
+      background: #f8fafc;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .estudiante-card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--primario);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .kml-botones {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-kml {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 13px;
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 7px;
+      font-size: 0.87rem;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-kml:hover {
+      background: linear-gradient(180deg, #047857 0%, #065f46 100%);
+      transform: translateY(-1px);
+    }
+
+    /* 4. QGIS Cloud iframe */
+    .qgis-barra {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--borde);
+      padding: 12px 14px;
+      border-radius: 8px;
+      align-items: center;
+    }
+
+    .qgis-barra input {
+      flex: 1 1 320px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.9rem;
+    }
+
+    .btn-cargar {
+      padding: 9px 16px;
+      background: var(--secundario);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-cargar:hover {
+      background: var(--secundario-hover);
+    }
+
+    .btn-externo {
+      padding: 8px 14px;
+      background: #ffffff;
+      color: var(--primario);
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-externo:hover {
+      background: #eff6ff;
+      border-color: var(--secundario);
+    }
+
+    .qgis-iframe {
+      width: 100%;
+      height: 560px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .nota {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--texto-suave);
+    }
+
+    .pie {
+      background: #f8fafc;
+      border-top: 1px solid var(--borde);
+      padding: 14px 28px;
+      font-size: 0.84rem;
+      color: var(--texto-suave);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .cv-grid, .visor-layout, .cv-bloques {
+        grid-template-columns: 1fr;
+      }
+      .cv-foto {
+        width: 150px;
+        height: 185px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .contenido, .encabezado {
+        padding: 18px 16px;
+      }
+      .encabezado h1 {
+        font-size: 1.32rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header class="encabezado">
+      <span class="insignia">Tarea 2 · Arquitectura Web y Servicios Geoespaciales</span>
+      <h1>Portafolio Geoespacial: CV, Visor OpenLayers, Descargas KML y QGIS Cloud</h1>
+      <p class="subtitulo-curso">
+        <strong>Alumno:</strong> Juan Alberto Arias Espinoza ·
+        <strong>Docente:</strong> Dr. Izar Sinde Gonzales ·
+        <strong>Institución:</strong> Universidad Andina Simón Bolívar (UASB)
+      </p>
+      <nav class="nav-rapida">
+        <a href="#sec-cv">1. Currículum Vitae</a>
+        <a href="#sec-visor">2. Visor OpenLayers (WMS)</a>
+        <a href="#sec-kml">3. Descargas KML</a>
+        <a href="#sec-qgis">4. Mapa QGIS Cloud</a>
+      </nav>
+    </header>
+
+    <main class="contenido">
+      <!-- 1. CV -->
+      <section id="sec-cv" class="seccion">
+        <h2 class="seccion-titulo">
+          <span class="num-sec">1</span>
+          Currículum Vitae (2010–2026) — Juan Alberto Arias Espinoza
+        </h2>
+        <div class="cv-grid">
+          <div class="cv-foto-box">
+            <img
+              id="foto-cv-arias"
+              class="cv-foto"
+              src="https://lh3.googleusercontent.com/d/1perj-oK3de1b4W9Iqqp-jAdBdxQySNue"
+              data-drive-id="1perj-oK3de1b4W9Iqqp-jAdBdxQySNue"
+              referrerpolicy="no-referrer"
+              alt="Fotografía de Juan Alberto Arias Espinoza"
+            />
+            <div class="cv-nombre">Juan Alberto Arias Espinoza</div>
+            <div class="cv-rol">Lic. en Geodesia y Topografía</div>
+            <div class="cv-reg">COTOBOL Reg. N° 0700202</div>
+            <div class="cv-reg">San Julián, Santa Cruz – Bolivia</div>
+            <div class="cv-reg">juansczclass@gmail.com</div>
+            <div class="cv-reg">Idiomas: Español (Nativo), Quechua (Intermedio), Inglés (Básico)</div>
+            <a
+              class="cv-enlace-drive"
+              href="https://drive.google.com/file/d/1perj-oK3de1b4W9Iqqp-jAdBdxQySNue/view?usp=sharing"
+              target="_blank"
+              rel="noopener"
+            >Ver foto en Google Drive</a>
+          </div>
+
+          <div class="cv-bloques">
+            <div class="cv-card">
+              <h3>Principales Hitos Profesionales (2010–2026)</h3>
+              <ul>
+                <li><strong>2021–2026 | Consultor Individual:</strong> Levantamientos topográficos/geodésicos, catastro urbano y de agua potable, WebGIS, análisis multitemporal (incendios y desmontes) y saneamiento de tierras en municipios de Santa Cruz (San Julián, San Javier, El Puente, Cuatro Cañadas, Concepción, Guarayos, Urubichá, San José, San Miguel y San Ignacio de Velasco).</li>
+                <li><strong>2024–2026 | Presidente Junta Vecinal (B. Cruce Casarabe):</strong> Gestión urbana, vías e infraestructura en San Julián.</li>
+                <li><strong>2018–2021 | Topógrafo I (G.A.M. San Julián):</strong> Georreferenciación predial, replanteo, catastro CAD/SIG y saneamiento urbano.</li>
+                <li><strong>2016–2017 | Fiscal y Supervisor (G.A.M. San Julián):</strong> Fiscalización de Foto Aérea (Contrato 070/2016, Terratec SRL) y supervisión de 30 puntos geodésicos y nivelación (Contrato 065/2016, IGM).</li>
+                <li><strong>2011–2018 | Jefe de Unidad de Topografía y Plan Regulador (G.A.M. San Julián):</strong> Saneamiento de +30 barrios, ampliación del Plano Director (2.º–3.º anillo), delimitación urbana y análisis de límites San Julián–El Puente.</li>
+                <li><strong>2010 | Docente en CIBERTEC (Sucre):</strong> Enseñanza de ArcGIS y Eagle Point (60 h académicas).</li>
+              </ul>
+            </div>
+
+            <div class="cv-card">
+              <h3>Formación Académica</h3>
+              <ul>
+                <li><strong>2025–Actualidad (En curso):</strong> Maestría en Teledetección y SIG (Versión VI) — Universidad Andina Simón Bolívar (UASB), Sucre.</li>
+                <li><strong>2023:</strong> Licenciado en Geodesia y Topografía — Universidad Mayor, Real y Pontificia de San Francisco Xavier de Chuquisaca (USFX), Sucre.</li>
+                <li><strong>2021:</strong> Diplomado en Derechos Reales, Registral y Notarial (Versión I, concluido) — Universidad Pública de El Alto (CEFORPI).</li>
+                <li><strong>2010:</strong> Técnico Superior en Topografía — USFX, Sucre.</li>
+              </ul>
+            </div>
+
+            <div class="cv-card">
+              <h3>Cursos, Congresos y Seminarios Destacados</h3>
+              <ul>
+                <li><strong>2026:</strong> Webinar Ciudades Inteligentes (ESAM).</li>
+                <li><strong>2024:</strong> Simposio SIRGAS 2024 (IGAC/IAG), Delimitación y Homologación de Áreas Urbanas (SICA Bolivia, 16 h) y Datos Geoespaciales Móviles/SIG (UMAYAKUY, 10 h).</li>
+                <li><strong>2023:</strong> 1er. Congreso Internacional de Geodesia y Geofísica (IGM/EMI, 25 h), Catastro Multipropósito y Plataforma ArcGIS Municipal.</li>
+                <li><strong>2019–2020:</strong> Teledetección con R (25 h), Catastro Post COVID-19 (UTP Colombia), Escenas Maxar/PCGeomatics, GNSS Leica GS16/GS18T y Fotogrametría con Drone/GNSS RTK (18 h).</li>
+                <li><strong>2013–2017:</strong> Conferencia ESRI (2017), Zonificación/Valuación Zonal (2017), Dron eBee SenseFly (80 h, 2016), GNSS Topcon HiPer II (2015), Sokkia DX-105 (2014–2015) y ArcGIS GIS-103 (40 h, 2013).</li>
+              </ul>
+            </div>
+
+            <div class="cv-card">
+              <h3>Habilidades Técnicas e Intereses</h3>
+              <ul>
+                <li><strong>SIG y Teledetección:</strong> ArcGIS 10.8.2, ArcGIS Pro 3.4.2, QGIS 3.40.11, Global Mapper, Google Earth Engine, TerrSet (IDRISI), ERDAS Imagine, ENVI, SAS.Planet.</li>
+                <li><strong>Topografía, Geodesia y Fotogrametría:</strong> AutoCAD Civil 3D, AutoCAD, Leica Infinity/Geo Office, Trimble Business Center, Topcon Tools, Sokkia Link, SGO South, FieldGenius, Agisoft Metashape, Pix4D, Surfer.</li>
+                <li><strong>Programación y Equipos:</strong> Python (GeoPandas, GDAL, Rasterio), ArcPy, JavaScript, SQL/PostGIS, R; estaciones totales, GNSS RTK, niveles y Survey123/QField/Avenza Maps.</li>
+                <li><strong>Intereses:</strong> Teledetección multitemporal (LULCC, incendios, desmontes), IDE y servicios web OGC, fotogrametría UAV, análisis hidrológico/multicriterio y catastro multifinalitario.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. VISOR OPENLAYERS -->
+      <section id="sec-visor" class="seccion">
+        <h2 class="seccion-titulo">
+          <span class="num-sec">2</span>
+          Visor OpenLayers — Servicios WMS y Control de Transparencia
+        </h2>
+        <div class="visor-layout">
+          <div class="area-grafica">
+            <div class="mapa-wrapper">
+              <div id="mapa-ol"></div>
+              <div class="controles-zoom-medida" aria-label="Herramientas de medición">
+                <button type="button" id="btn-medir-linea" class="btn-mapa-tool" title="Medir distancia (clic para trazar, doble clic para terminar)">↔</button>
+                <button type="button" id="btn-medir-area" class="btn-mapa-tool" title="Medir área (clic para vértices, doble clic para cerrar)">⬠</button>
+                <button type="button" id="btn-navegar" class="btn-mapa-tool activo" title="Navegar / Desactivar medición">✥</button>
+                <button type="button" id="btn-limpiar-medidas" class="btn-mapa-tool limpiar" title="Limpiar mediciones">✕</button>
+              </div>
+            </div>
+
+            <div id="lectura-medida" class="lectura-medida">
+              Modo: Navegación · Doble clic finaliza medición
+            </div>
+
+            <div class="panel-coordenadas">
+              <div class="coord-item">
+                <strong>Geográficas (EPSG:4326):</strong> <span id="coord-4326">Mueva el cursor sobre el mapa</span>
+              </div>
+              <div class="coord-item">
+                <strong>UTM Zona 20S (EPSG:32720):</strong> <span id="coord-32720">Este: — · Norte: —</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel-capas">
+            <h3>Mapa Base y 4 Capas WMS (arias)</h3>
+
+            <div class="control-capa">
+              <div class="control-capa-top">
+                <label for="selector-base">Mapa Base</label>
+                <span id="val-base" class="opacidad-val">100%</span>
+              </div>
+              <select id="selector-base" class="select-base">
+                <option value="google_satellite" selected>Google Satellite</option>
+                <option value="google_maps">Google Maps</option>
+                <option value="esri_imagery">ESRI Imagery/Satellite</option>
+              </select>
+              <input type="range" id="sld-base" min="0" max="100" value="100" />
+              <div style="margin-top:8px;">
+                <button type="button" id="btn-centrar-capas" class="btn-centrar">
+                  Centrar en capas (EPSG:32720)
+                </button>
+              </div>
+            </div>
+
+            <div class="control-capa">
+              <div class="control-capa-top">
+                <label>
+                  <input type="checkbox" id="chk-nodos" checked />
+                  Puntos: arias:nodos_vias
+                </label>
+                <span id="val-nodos" class="opacidad-val">100%</span>
+              </div>
+              <input type="range" id="sld-nodos" min="0" max="100" value="100" />
+            </div>
+
+            <div class="control-capa">
+              <div class="control-capa-top">
+                <label>
+                  <input type="checkbox" id="chk-ejes" checked />
+                  Líneas: arias:ejes_vias
+                </label>
+                <span id="val-ejes" class="opacidad-val">100%</span>
+              </div>
+              <input type="range" id="sld-ejes" min="0" max="100" value="100" />
+            </div>
+
+            <div class="control-capa">
+              <div class="control-capa-top">
+                <label>
+                  <input type="checkbox" id="chk-lotes" checked />
+                  Polígonos: arias:lotes
+                </label>
+                <span id="val-lotes" class="opacidad-val">85%</span>
+              </div>
+              <input type="range" id="sld-lotes" min="0" max="100" value="85" />
+            </div>
+
+            <div class="control-capa">
+              <div class="control-capa-top">
+                <label>
+                  <input type="checkbox" id="chk-manzanas" checked />
+                  Polígonos: arias:manzanas
+                </label>
+                <span id="val-manzanas" class="opacidad-val">70%</span>
+              </div>
+              <input type="range" id="sld-manzanas" min="0" max="100" value="70" />
+            </div>
+          </aside>
+        </div>
+        <p class="nota">
+          Servicio WMS: <strong>https://geoserver.idesinde.com:8443/geoserver/arias/wms</strong> · CRS original: <code>EPSG:32720</code> · Capas visibles sobre mapa base: <code>nodos_vias</code> (puntos), <code>ejes_vias</code> (líneas), <code>lotes</code> y <code>manzanas</code> (polígonos) · Mapas Base: <strong>Google Satellite</strong>, <strong>Google Maps</strong> y <strong>ESRI Imagery/Satellite</strong>.
+        </p>
+      </section>
+
+      <!-- 3. DESCARGAS KML -->
+      <section id="sec-kml" class="seccion">
+        <h2 class="seccion-titulo">
+          <span class="num-sec">3</span>
+          Gestión de Descargas del Servidor en Formato KML (Por Estudiante)
+        </h2>
+        <div id="contenedor-kml" class="estudiantes-grid"></div>
+        <p class="nota">
+          Descarga directa vía WFS en formato <strong>KML</strong> desde <code>https://geoserver.idesinde.com:8443/geoserver</code>. Agrega más compañeros/as en el arreglo <code>estudiantesKml</code> del script.
+        </p>
+      </section>
+
+      <!-- 4. QGIS CLOUD -->
+      <section id="sec-qgis" class="seccion">
+        <h2 class="seccion-titulo">
+          <span class="num-sec">4</span>
+          Visualización de Mapa en QGIS Cloud
+        </h2>
+        <div class="qgis-barra">
+          <input
+            type="url"
+            id="input-qgis-url"
+            placeholder="Pega aquí la URL pública de tu mapa en QGIS Cloud (ej. https://qgiscloud.com/...)"
+          />
+          <button type="button" id="btn-cargar-qgis" class="btn-cargar">Cargar en ventana</button>
+          <a
+            id="enlace-qgis-externo"
+            class="btn-externo"
+            href="https://qgiscloud.com/WEB_QGIS_2026/Barrio_Prog_2026/?t=Barrio_Prog_2026&l=nodos_vias%2Cmanzanas%2Clotes%2Cejes_vias&bl=osm&e=-6971155%2C-1909613%2C-6970347%2C-1909222"
+            target="_blank"
+            rel="noopener"
+          >Abrir en pestaña nueva ↗</a>
+        </div>
+        <iframe
+          id="iframe-qgis"
+          class="qgis-iframe"
+          src="about:blank"
+          title="Mapa publicado en QGIS Cloud"
+          loading="lazy"
+          allowfullscreen
+        ></iframe>
+        <p class="nota">
+          Proyecto publicado en <strong>QGIS Cloud</strong>: <code>Barrio_Prog_2026</code> (capas <code>nodos_vias</code>, <code>manzanas</code>, <code>lotes</code>, <code>ejes_vias</code> sobre mapa base OSM). También puedes pegar o modificar cualquier URL pública desde la barra superior.
+        </p>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <span><strong>Juan Alberto Arias Espinoza</strong> — Maestría en Teledetección y SIG (UASB)</span>
+      <span>Docente: <strong>Dr. Izar Sinde Gonzales</strong></span>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ol@8.2.0/dist/ol.js"></script>
+  <script>
+    // =========================================================================
+    // 1. CARGA AUTOMÁTICA DE FOTOGRAFÍA DESDE GOOGLE DRIVE
+    // =========================================================================
+    const fotoPerfil = document.getElementById("foto-cv-arias");
+    if (fotoPerfil) {
+      const driveId = fotoPerfil.dataset.driveId || "1perj-oK3de1b4W9Iqqp-jAdBdxQySNue";
+      const rutasDrive = [
+        `https://lh3.googleusercontent.com/d/${driveId}`,
+        `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`,
+        `https://drive.google.com/uc?export=view&id=${driveId}`,
+        `https://drive.google.com/uc?export=download&id=${driveId}`
+      ];
+      const svgRespaldo =
+        "data:image/svg+xml;charset=UTF-8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="220" viewBox="0 0 180 220">' +
+            '<rect width="180" height="220" fill="#0f2942"/>' +
+            '<circle cx="90" cy="78" r="34" fill="#93c5fd"/>' +
+            '<path d="M28 196 C28 148, 152 148, 152 196 Z" fill="#93c5fd"/>' +
+            '<text x="90" y="212" font-family="Arial, sans-serif" font-size="11" fill="#e0f2fe" text-anchor="middle">J. A. Arias Espinoza</text>' +
+          "</svg>"
+        );
+
+      let intento = 0;
+      fotoPerfil.addEventListener("error", () => {
+        if (intento < rutasDrive.length) {
+          fotoPerfil.src = rutasDrive[intento++];
+        } else if (fotoPerfil.src !== svgRespaldo) {
+          fotoPerfil.src = svgRespaldo;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. VISOR OPENLAYERS: GOOGLE SATELLITE, GOOGLE MAPS, ESRI IMAGERY
+    //    + 4 CAPAS WMS + MEDICIÓN DEBAJO DEL ZOOM
+    // =========================================================================
+    const GEOSERVER_BASE = "https://geoserver.idesinde.com:8443/geoserver";
+
+    proj4.defs("EPSG:32720", "+proj=utm +zone=20 +south +datum=WGS84 +units=m +no_defs");
+    if (ol.proj.proj4 && typeof ol.proj.proj4.register === "function") {
+      ol.proj.proj4.register(proj4);
+    }
+
+    // Extensión combinada de las capas en EPSG:32720
+    const bbox32720 = [
+      540289.7651696368,
+      8131063.794230808,
+      540753.5979895991,
+      8131451.589903638
+    ];
+    const extent3857 = ol.proj.transformExtent(bbox32720, "EPSG:32720", "EPSG:3857");
+
+    const capaGoogleSatellite = new ol.layer.Tile({
+      zIndex: 1,
+      source: new ol.source.XYZ({
+        url: "https://www.google.cn/maps/vt?lyrs=s@189&gl=cn&x={x}&y={y}&z={z}",
+        attributions: "© Google Satellite"
+      }),
+      visible: true,
+      opacity: 1.0
+    });
+
+    const capaGoogleMaps = new ol.layer.Tile({
+      zIndex: 1,
+      source: new ol.source.XYZ({
+        url: "https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}",
+        attributions: "© Google Maps"
+      }),
+      visible: false,
+      opacity: 1.0
+    });
+
+    const capaEsriImagery = new ol.layer.Tile({
+      zIndex: 1,
+      source: new ol.source.XYZ({
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        attributions: "Tiles © Esri"
+      }),
+      visible: false,
+      opacity: 1.0
+    });
+
+    function crearCapaWms(workspace, layerName, opacity = 1, zIndex = 10) {
+      return new ol.layer.Image({
+        visible: true,
+        opacity: opacity,
+        zIndex: zIndex,
+        source: new ol.source.ImageWMS({
+          url: `${GEOSERVER_BASE}/${workspace}/wms`,
+          params: {
+            LAYERS: `${workspace}:${layerName}`,
+            FORMAT: "image/png",
+            TRANSPARENT: true
+          },
+          serverType: "geoserver"
+        })
+      });
+    }
+
+    const capaManzanas = crearCapaWms("arias", "manzanas", 0.7, 10);
+    const capaLotes = crearCapaWms("arias", "lotes", 0.85, 20);
+    const capaEjes = crearCapaWms("arias", "ejes_vias", 1.0, 30);
+    const capaNodos = crearCapaWms("arias", "nodos_vias", 1.0, 40);
+
+    const fuenteMedicion = new ol.source.Vector();
+    const capaMedicion = new ol.layer.Vector({
+      source: fuenteMedicion,
+      zIndex: 60,
+      style: new ol.style.Style({
+        fill: new ol.style.Fill({
+          color: "rgba(29, 78, 216, 0.22)"
+        }),
+        stroke: new ol.style.Stroke({
+          color: "#f59e0b",
+          width: 3
+        }),
+        image: new ol.style.Circle({
+          radius: 6,
+          fill: new ol.style.Fill({ color: "#f59e0b" }),
+          stroke: new ol.style.Stroke({ color: "#0f2942", width: 2 })
+        })
+      })
+    });
+
+    const vistaOl = new ol.View({
+      center: ol.extent.getCenter(extent3857),
+      zoom: 17
+    });
+
+    const mapaOl = new ol.Map({
+      target: "mapa-ol",
+      controls: ol.control.defaults.defaults().extend([
+        new ol.control.ScaleLine({ units: "metric" })
+      ]),
+      layers: [
+        capaGoogleSatellite,
+        capaGoogleMaps,
+        capaEsriImagery,
+        capaManzanas,
+        capaLotes,
+        capaEjes,
+        capaNodos,
+        capaMedicion
+      ],
+      view: vistaOl
+    });
+
+    function centrarEnCapas() {
+      vistaOl.fit(extent3857, {
+        padding: [35, 35, 35, 35],
+        maxZoom: 19,
+        duration: 300
+      });
+    }
+
+    centrarEnCapas();
+    document.getElementById("btn-centrar-capas").addEventListener("click", centrarEnCapas);
+
+    // Coordenadas en vivo (EPSG:4326 y EPSG:32720)
+    const elCoord4326 = document.getElementById("coord-4326");
+    const elCoord32720 = document.getElementById("coord-32720");
+
+    mapaOl.on("pointermove", (evt) => {
+      if (evt.dragging) return;
+      const lonLat = ol.proj.transform(evt.coordinate, "EPSG:3857", "EPSG:4326");
+      const utm20s = ol.proj.transform(evt.coordinate, "EPSG:3857", "EPSG:32720");
+      elCoord4326.textContent = `Lat: ${lonLat[1].toFixed(6)}° · Lon: ${lonLat[0].toFixed(6)}°`;
+      elCoord32720.textContent = `Este: ${utm20s[0].toFixed(2)} m · Norte: ${utm20s[1].toFixed(2)} m`;
+    });
+
+    // Herramientas de medición de distancia y área debajo del zoom
+    let interaccionDraw = null;
+    let tooltipElement = null;
+    let tooltipOverlay = null;
+    let listenerCambioActivo = null;
+    const tooltipsEstaticos = [];
+
+    const btnNavegar = document.getElementById("btn-navegar");
+    const btnMedirLinea = document.getElementById("btn-medir-linea");
+    const btnMedirArea = document.getElementById("btn-medir-area");
+    const btnLimpiarMedidas = document.getElementById("btn-limpiar-medidas");
+    const lecturaMedida = document.getElementById("lectura-medida");
+
+    function limpiarTooltipActivo() {
+      if (listenerCambioActivo) {
+        ol.Observable.unByKey(listenerCambioActivo);
+        listenerCambioActivo = null;
+      }
+      if (tooltipElement && tooltipElement.parentNode) {
+        tooltipElement.parentNode.removeChild(tooltipElement);
+      }
+      if (tooltipOverlay) {
+        mapaOl.removeOverlay(tooltipOverlay);
+      }
+      tooltipOverlay = null;
+      tooltipElement = null;
+    }
+
+    function marcarBotonActivo(botonActivo) {
+      [btnNavegar, btnMedirLinea, btnMedirArea].forEach((b) => b.classList.remove("activo"));
+      if (botonActivo) botonActivo.classList.add("activo");
+    }
+
+    function crearTooltipDinamico() {
+      limpiarTooltipActivo();
+      tooltipElement = document.createElement("div");
+      tooltipElement.className = "ol-tooltip";
+      tooltipOverlay = new ol.Overlay({
+        element: tooltipElement,
+        offset: [0, -14],
+        positioning: "bottom-center"
+      });
+      mapaOl.addOverlay(tooltipOverlay);
+    }
+
+    function formatearLongitud(geom) {
+      const metros = ol.sphere.getLength(geom, { projection: "EPSG:3857" });
+      return metros >= 1000
+        ? `${(metros / 1000).toFixed(3)} km (${metros.toFixed(2)} m)`
+        : `${metros.toFixed(2)} m`;
+    }
+
+    function formatearArea(geom) {
+      const m2 = ol.sphere.getArea(geom, { projection: "EPSG:3857" });
+      const ha = m2 / 10000;
+      return `${m2.toFixed(2)} m² (${ha.toFixed(4)} ha)`;
+    }
+
+    function activarMedicion(tipoGeometria, boton, etiquetaModo) {
+      if (interaccionDraw) {
+        mapaOl.removeInteraction(interaccionDraw);
+        interaccionDraw = null;
+      }
+      limpiarTooltipActivo();
+      marcarBotonActivo(boton);
+      lecturaMedida.textContent = etiquetaModo;
+
+      if (!tipoGeometria) {
+        return;
+      }
+
+      crearTooltipDinamico();
+
+      interaccionDraw = new ol.interaction.Draw({
+        source: fuenteMedicion,
+        type: tipoGeometria
+      });
+
+      interaccionDraw.on("drawstart", (evt) => {
+        crearTooltipDinamico();
+        const geom = evt.feature.getGeometry();
+
+        listenerCambioActivo = geom.on("change", (e) => {
+          const g = e.target;
+          let texto = "";
+          let posicion = null;
+
+          if (g instanceof ol.geom.Polygon) {
+            texto = formatearArea(g);
+            posicion = g.getInteriorPoint().getCoordinates();
+          } else if (g instanceof ol.geom.LineString) {
+            texto = formatearLongitud(g);
+            posicion = g.getLastCoordinate();
+          }
+
+          if (texto && posicion && tooltipElement && tooltipOverlay) {
+            tooltipElement.innerHTML = texto;
+            tooltipOverlay.setPosition(posicion);
+            lecturaMedida.textContent = `Midiendo: ${texto}`;
+          }
+        });
+      });
+
+      interaccionDraw.on("drawend", (evt) => {
+        const geom = evt.feature.getGeometry();
+        let textoFinal = "";
+        let posicionFinal = null;
+
+        if (geom instanceof ol.geom.Polygon) {
+          textoFinal = `Área: ${formatearArea(geom)}`;
+          posicionFinal = geom.getInteriorPoint().getCoordinates();
+        } else if (geom instanceof ol.geom.LineString) {
+          textoFinal = `Distancia: ${formatearLongitud(geom)}`;
+          posicionFinal = geom.getLastCoordinate();
+        }
+
+        if (listenerCambioActivo) {
+          ol.Observable.unByKey(listenerCambioActivo);
+          listenerCambioActivo = null;
+        }
+
+        if (tooltipElement && tooltipOverlay && posicionFinal) {
+          tooltipElement.className = "ol-tooltip ol-tooltip-static";
+          tooltipElement.innerHTML = textoFinal;
+          tooltipOverlay.setPosition(posicionFinal);
+          tooltipsEstaticos.push(tooltipOverlay);
+          tooltipOverlay = null;
+          tooltipElement = null;
+        }
+
+        lecturaMedida.textContent = textoFinal || etiquetaModo;
+      });
+
+      mapaOl.addInteraction(interaccionDraw);
+    }
+
+    btnNavegar.addEventListener("click", () => {
+      activarMedicion(null, btnNavegar, "Modo: Navegación · Doble clic finaliza medición");
+    });
+
+    btnMedirLinea.addEventListener("click", () => {
+      activarMedicion("LineString", btnMedirLinea, "Modo: Medir distancia · Clic para trazar, doble clic para terminar");
+    });
+
+    btnMedirArea.addEventListener("click", () => {
+      activarMedicion("Polygon", btnMedirArea, "Modo: Medir área · Clic para vértices, doble clic para cerrar");
+    });
+
+    btnLimpiarMedidas.addEventListener("click", () => {
+      fuenteMedicion.clear();
+      tooltipsEstaticos.forEach((ov) => mapaOl.removeOverlay(ov));
+      tooltipsEstaticos.length = 0;
+      limpiarTooltipActivo();
+      lecturaMedida.textContent = "Mediciones limpiadas · Listo para medir";
+    });
+
+    const selectorBase = document.getElementById("selector-base");
+    const sldBase = document.getElementById("sld-base");
+    const valBase = document.getElementById("val-base");
+
+    function actualizarMapaBase() {
+      const val = selectorBase.value;
+      const pct = parseInt(sldBase.value, 10);
+      const opacidad = pct / 100;
+      valBase.textContent = `${pct}%`;
+
+      capaGoogleSatellite.setVisible(val === "google_satellite");
+      capaGoogleMaps.setVisible(val === "google_maps");
+      capaEsriImagery.setVisible(val === "esri_imagery");
+
+      capaGoogleSatellite.setOpacity(opacidad);
+      capaGoogleMaps.setOpacity(opacidad);
+      capaEsriImagery.setOpacity(opacidad);
+    }
+
+    selectorBase.addEventListener("change", actualizarMapaBase);
+    sldBase.addEventListener("input", actualizarMapaBase);
+    actualizarMapaBase();
+
+    function vincularControlCapa(layer, chkId, sldId, valId) {
+      const chk = document.getElementById(chkId);
+      const sld = document.getElementById(sldId);
+      const lbl = document.getElementById(valId);
+
+      chk.checked = true;
+      layer.setVisible(true);
+      const inicialPct = parseInt(sld.value, 10);
+      layer.setOpacity(inicialPct / 100);
+      lbl.textContent = `${inicialPct}%`;
+
+      chk.addEventListener("change", () => {
+        layer.setVisible(chk.checked);
+      });
+
+      sld.addEventListener("input", () => {
+        const pct = parseInt(sld.value, 10);
+        layer.setOpacity(pct / 100);
+        lbl.textContent = `${pct}%`;
+      });
+    }
+
+    vincularControlCapa(capaNodos, "chk-nodos", "sld-nodos", "val-nodos");
+    vincularControlCapa(capaEjes, "chk-ejes", "sld-ejes", "val-ejes");
+    vincularControlCapa(capaLotes, "chk-lotes", "sld-lotes", "val-lotes");
+    vincularControlCapa(capaManzanas, "chk-manzanas", "sld-manzanas", "val-manzanas");
+
+    // =========================================================================
+    // 3. DESCARGAS KML POR APELLIDO DE ESTUDIANTE
+    // =========================================================================
+    const estudiantesKml = [
+      {
+        apellido: "Arias",
+        workspace: "arias",
+        capas: [
+          { nombre: "nodos_vias", etiqueta: "nodos_vias (Puntos)" },
+          { nombre: "ejes_vias", etiqueta: "ejes_vias (Líneas)" },
+          { nombre: "lotes", etiqueta: "lotes (Polígonos)" },
+          { nombre: "manzanas", etiqueta: "manzanas (Polígonos)" }
+        ]
+      }
+    ];
+
+    function urlDescargaKml(workspace, layerName) {
+      const params = new URLSearchParams({
+        service: "WFS",
+        version: "1.0.0",
+        request: "GetFeature",
+        typeName: `${workspace}:${layerName}`,
+        outputFormat: "application/vnd.google-earth.kml+xml"
+      });
+      return `${GEOSERVER_BASE}/${workspace}/ows?${params.toString()}`;
+    }
+
+    const contKml = document.getElementById("contenedor-kml");
+    estudiantesKml.forEach((est) => {
+      const card = document.createElement("div");
+      card.className = "estudiante-card";
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = `Estudiante: ${est.apellido} (Espacio: ${est.workspace})`;
+      card.appendChild(titulo);
+
+      const boxBotones = document.createElement("div");
+      boxBotones.className = "kml-botones";
+
+      est.capas.forEach((capa) => {
+        const a = document.createElement("a");
+        a.className = "btn-kml";
+        a.href = urlDescargaKml(est.workspace, capa.nombre);
+        a.download = `${est.apellido.toLowerCase()}_${capa.nombre}.kml`;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.innerHTML = `<span>Descargar KML: ${capa.etiqueta}</span><span>KML ↓</span>`;
+        boxBotones.appendChild(a);
+      });
+
+      card.appendChild(boxBotones);
+      contKml.appendChild(card);
+    });
+
+    // =========================================================================
+    // 4. MAPA EN QGIS CLOUD (IFRAME)
+    // =========================================================================
+    const QGIS_CLOUD_MAP_URL =
+      "https://qgiscloud.com/WEB_QGIS_2026/Barrio_Prog_2026/?t=Barrio_Prog_2026&l=nodos_vias%2Cmanzanas%2Clotes%2Cejes_vias&bl=osm&e=-6971155%2C-1909613%2C-6970347%2C-1909222";
+
+    const iframeQgis = document.getElementById("iframe-qgis");
+    const inputQgis = document.getElementById("input-qgis-url");
+    const btnCargarQgis = document.getElementById("btn-cargar-qgis");
+    const enlaceQgisExterno = document.getElementById("enlace-qgis-externo");
+
+    function cargarUrlQgis(url) {
+      const limpia = (url || "").trim();
+      if (!limpia) return;
+      iframeQgis.src = limpia;
+      inputQgis.value = limpia;
+      if (enlaceQgisExterno) {
+        enlaceQgisExterno.href = limpia;
+      }
+    }
+
+    if (QGIS_CLOUD_MAP_URL) {
+      cargarUrlQgis(QGIS_CLOUD_MAP_URL);
+    }
+
+    btnCargarQgis.addEventListener("click", () => {
+      cargarUrlQgis(inputQgis.value);
+    });
+
+    inputQgis.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        cargarUrlQgis(inputQgis.value);
+      }
+    });
+  </script>
+</body>
+</html>
